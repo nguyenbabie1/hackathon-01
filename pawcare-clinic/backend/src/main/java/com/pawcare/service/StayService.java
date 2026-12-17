@@ -48,11 +48,16 @@ public class StayService {
 
   @Transactional(readOnly = true)
   public List<StayResponse> listStays(String rawPetName, String rawStatus) {
-    String petName = normalizeOptionalString(rawPetName);
+    String normalizedPetName = normalizeOptionalString(rawPetName);
+    String escapedPetName = normalizedPetName != null ? escapeLikePattern(normalizedPetName) : null;
     StayStatus status = parseOptionalStatus(rawStatus);
-    return stayRepository.searchStays(petName, status).stream()
+    return stayRepository.searchStays(escapedPetName, status).stream()
         .map(StayResponse::from)
         .toList();
+  }
+
+  private String escapeLikePattern(String input) {
+    return input.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
   }
 
   @Transactional
@@ -217,7 +222,7 @@ public class StayService {
         && !request.loyaltyCode().trim().isEmpty()) {
       String trimmedCode = request.loyaltyCode().trim();
       if (!VALID_LOYALTY_CODE.equals(trimmedCode)) {
-        throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid loyaltyCode: " + trimmedCode);
+        throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid loyaltyCode");
       }
       if (stay.getNights() < LOYALTY_MIN_NIGHTS) {
         throw new ApiException(

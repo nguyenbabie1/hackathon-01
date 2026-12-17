@@ -85,7 +85,7 @@ All error responses return `{ "error": "..." }`.
    - Returns:
      - `capacity.small`: `{ used, available, total: 4 }` (count of `BOOKED` stays with `checkInDate == date` and `kennelType == SMALL`).
      - `capacity.large`: `{ used, available, total: 4 }` (count of `BOOKED` stays with `checkInDate == date` and `kennelType == LARGE`).
-     - `revenue` (for `COMPLETED` stays with `checkInDate == date`): `completedCount`, `totalBasePrice`, `totalRescheduleFee`, `totalDiscount`, `totalFinalAmount`.
+     - Top-level completed stay stats (for `COMPLETED` stays with `checkInDate == date`): `completedCount`, `totalBasePrice`, `totalRescheduleFee`, `totalDiscount`, `totalFinalAmount`.
 
 ---
 

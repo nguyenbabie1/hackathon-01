@@ -8,6 +8,7 @@ import com.pawcare.dto.RescheduleResponse;
 import com.pawcare.dto.StayResponse;
 import com.pawcare.service.StayService;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class StayController {
 
   private final StayService stayService;
+  private final ReentrantLock capacityMutationLock = new ReentrantLock();
 
   public StayController(StayService stayService) {
     this.stayService = stayService;
@@ -38,8 +40,13 @@ public class StayController {
   @PostMapping
   public ResponseEntity<StayResponse> createStay(
       @RequestBody(required = false) CreateStayRequest request) {
-    StayResponse created = stayService.createStay(request);
-    return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    capacityMutationLock.lock();
+    try {
+      StayResponse created = stayService.createStay(request);
+      return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    } finally {
+      capacityMutationLock.unlock();
+    }
   }
 
   @PostMapping("/{id}/cancel")
@@ -50,7 +57,12 @@ public class StayController {
   @PostMapping("/{id}/reschedule")
   public RescheduleResponse rescheduleStay(
       @PathVariable("id") Long id, @RequestBody(required = false) RescheduleRequest request) {
-    return stayService.rescheduleStay(id, request);
+    capacityMutationLock.lock();
+    try {
+      return stayService.rescheduleStay(id, request);
+    } finally {
+      capacityMutationLock.unlock();
+    }
   }
 
   @GetMapping("/{id}/reschedule-logs")
