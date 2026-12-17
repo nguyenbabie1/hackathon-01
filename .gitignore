@@ -5,8 +5,10 @@
 
 # Gradle / Java build outputs
 build/
+bin/
 .gradle/
 **/build/
+**/bin/
 **/.gradle/
 
 # Node / Vite outputs
