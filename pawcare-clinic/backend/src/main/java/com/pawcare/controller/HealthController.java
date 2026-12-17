@@ -1,7 +1,7 @@
 package com.pawcare.controller;
 
+import com.pawcare.service.SystemDateProvider;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,14 +9,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 public class HealthController {
-  private final String configuredToday;
+  private final SystemDateProvider systemDateProvider;
 
-  public HealthController(@Value("${pawcare.today:2026-12-20}") String configuredToday) {
-    this.configuredToday = configuredToday;
+  public HealthController(SystemDateProvider systemDateProvider) {
+    this.systemDateProvider = systemDateProvider;
   }
 
   @GetMapping("/health")
   public Map<String, Object> health() {
-    return Map.of("ok", true, "today", configuredToday);
+    return Map.of("ok", true, "today", systemDateProvider.getTodayText());
   }
 }
