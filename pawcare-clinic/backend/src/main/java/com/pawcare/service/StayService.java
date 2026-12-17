@@ -57,7 +57,7 @@ public class StayService {
   }
 
   private String escapeLikePattern(String input) {
-    return input.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    return input.replace("!", "!!").replace("%", "!%").replace("_", "!_");
   }
 
   @Transactional
